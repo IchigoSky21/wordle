@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id" data-theme="system">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kata Harian — Wordle Bahasa Indonesia</title>
+  <meta name="description" content="Tebak kata Bahasa Indonesia setiap hari. Mode Mudah, Sulit, Imbuhan, dan Tema.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23538d4e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>K</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-help" type="button" aria-label="Cara main">?</button>
+    <h1>Kata Harian</h1>
+    <div class="topbar-right">
+      <button class="icon-btn" id="btn-stats" type="button" aria-label="Statistik">📊</button>
+      <button class="icon-btn" id="btn-settings" type="button" aria-label="Pengaturan">⚙️</button>
+    </div>
+  </header>
+
+  <nav class="modes" aria-label="Pilih mode">
+    <button type="button" data-mode="mudah" aria-pressed="false">Mudah</button>
+    <button type="button" data-mode="sulit" aria-pressed="false">Sulit</button>
+    <button type="button" data-mode="imbuhan" aria-pressed="false">Imbuhan</button>
+    <button type="button" data-mode="tema" aria-pressed="false">Tema</button>
+  </nav>
+
+  <div class="subbar">
+    <span id="puzzle-label"></span>
+    <select id="tema-select" aria-label="Kategori tema" hidden></select>
+    <button id="btn-new-day" type="button" hidden>Kata baru tersedia</button>
+  </div>
+  <p id="storage-note" class="note" hidden>Statistik tidak tersimpan di perangkat ini.</p>
+
+  <main>
+    <div id="board" class="board" aria-label="Papan tebakan"></div>
+    <div id="error-box" class="error-box" hidden>
+      <p id="error-text"></p>
+      <button id="btn-retry" type="button">Muat ulang</button>
+    </div>
+  </main>
+
+  <div id="keyboard" class="keyboard" aria-label="Keyboard"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+  <dialog id="dlg-help">
+    <h2>Cara main</h2>
+    <p>Tebak kata dalam 6 kesempatan. Setiap tebakan harus kata yang ada di daftar. Tekan Enter untuk mengirim.</p>
+    <div class="help-examples">
+      <p><span class="tile correct">R</span> Hijau: huruf dan posisinya benar.</p>
+      <p><span class="tile present">U</span> Kuning: huruf ada, tetapi di posisi lain.</p>
+      <p><span class="tile absent">M</span> Abu-abu: huruf tidak ada di jawaban.</p>
+    </div>
+    <ul>
+      <li><b>Mudah</b>: kata 5 huruf.</li>
+      <li><b>Sulit</b>: kata dasar 7–8 huruf.</li>
+      <li><b>Imbuhan</b>: kata berimbuhan 7–9 huruf, misalnya <i>berjalan</i>.</li>
+      <li><b>Tema</b>: latihan bebas per kategori, tanpa statistik.</li>
+    </ul>
+    <p>Kata harian berganti setiap pukul 00.00 WIB.</p>
+    <form method="dialog"><button>Mengerti</button></form>
+  </dialog>
+
+  <dialog id="dlg-stats">
+    <h2>Statistik</h2>
+    <div id="result-body"></div>
+    <div id="stats-body"></div>
+    <div class="share-row" id="share-row" hidden>
+      <button id="btn-share-text" type="button">Bagikan teks</button>
+      <button id="btn-share-image" type="button">Bagikan gambar</button>
+      <button id="btn-next-tema" type="button" hidden>Kata lain</button>
+    </div>
+    <textarea id="share-fallback" readonly hidden aria-label="Teks untuk disalin"></textarea>
+    <form method="dialog"><button>Tutup</button></form>
+  </dialog>
+
+  <dialog id="dlg-settings">
+    <h2>Pengaturan</h2>
+    <label>Tampilan
+      <select id="set-theme">
+        <option value="system">Ikuti sistem</option>
+        <option value="light">Terang</option>
+        <option value="dark">Gelap</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="set-contrast"> Kontras tinggi (ramah buta warna)</label>
+    <form method="dialog"><button>Tutup</button></form>
+  </dialog>
+
+  <canvas id="share-canvas" hidden></canvas>
+</body>
+</html>

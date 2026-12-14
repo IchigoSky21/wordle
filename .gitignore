@@ -1,0 +1,4 @@
+tools/id_50k.txt
+__pycache__/
+.DS_Store
+tools/en_50k.txt

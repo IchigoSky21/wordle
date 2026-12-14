@@ -1,0 +1,8 @@
+{
+  "name": "kata-harian",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
