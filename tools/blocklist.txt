@@ -1,0 +1,57 @@
+# Satu kata per baris. Baris diawali # diabaikan.
+# Kata di sini dibuang dari jawaban DAN dari daftar tebakan valid.
+# Kata kasar
+bangsat
+bajingan
+keparat
+brengsek
+bedebah
+jancok
+kampret
+sialan
+# Kata bahasa Inggris yang sering muncul di korpus subtitle
+hello
+sorry
+thank
+thanks
+yeah
+okay
+please
+right
+money
+party
+music
+water
+house
+sweet
+honey
+crazy
+happy
+never
+maybe
+fucking
+# Nama diri asing yang sering muncul di subtitle
+david
+james
+peter
+frank
+harry
+henry
+sarah
+emily
+jason
+kevin
+steve
+chris
+brian
+scott
+robert
+richard
+thomas
+daniel
+michael
+charlie
+george
+jessica
+jennifer
+amanda
