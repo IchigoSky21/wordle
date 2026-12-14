@@ -5,19 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kata Harian — Wordle Bahasa Indonesia</title>
   <meta name="description" content="Tebak kata Bahasa Indonesia setiap hari. Mode Mudah, Sulit, Imbuhan, dan Tema.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23538d4e'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='700'>K</text></svg>">
+  <meta name="theme-color" content="#b5532c">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4 96 50 50 96 4 50z' fill='%23b5532c'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23f7efe2' font-family='Georgia,serif' font-weight='700'>K</text></svg>">
   <link rel="stylesheet" href="css/style.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-help" viewBox="0 0 24 24"><path d="M12 2.5 21.5 12 12 21.5 2.5 12z"/><path d="M9.9 9.7a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.5v.3"/><circle cx="12" cy="16.3" r=".6" class="fill"/></symbol>
+      <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 20.5h18"/><path d="M6 20.5v-6M12 20.5v-10M18 20.5v-7"/><path class="fill" d="M6 9.6 7.7 11.3 6 13 4.3 11.3zM12 4.6 13.7 6.3 12 8 10.3 6.3zM18 8.6 19.7 10.3 18 12 16.3 10.3z"/></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><ellipse cx="12" cy="6.6" rx="2.9" ry="4.3"/><ellipse cx="12" cy="17.4" rx="2.9" ry="4.3"/><ellipse cx="6.6" cy="12" rx="4.3" ry="2.9"/><ellipse cx="17.4" cy="12" rx="4.3" ry="2.9"/><circle cx="12" cy="12" r="1.1" class="fill"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5v6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 2-2v-6"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/><path class="fill" d="M16 7.4 17.1 8.5 16 9.6 14.9 8.5z"/></symbol>
+      <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" class="fill"/><circle cx="15" cy="15" r="1.1" class="fill"/><circle cx="15" cy="9" r="1.1" class="fill"/><circle cx="9" cy="15" r="1.1" class="fill"/><circle cx="12" cy="12" r="1.1" class="fill"/></symbol>
+      <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
+    </defs>
+  </svg>
+
   <header class="topbar">
-    <button class="icon-btn" id="btn-help" type="button" aria-label="Cara main">?</button>
-    <h1>Kata Harian</h1>
+    <button class="icon-btn" id="btn-help" type="button" aria-label="Cara main" title="Cara main"><svg class="ico"><use href="#i-help"/></svg></button>
+    <div class="brand">
+      <h1>Kata Harian</h1>
+      <p class="tagline">Wordle Bahasa Indonesia</p>
+    </div>
     <div class="topbar-right">
-      <button class="icon-btn" id="btn-stats" type="button" aria-label="Statistik">📊</button>
-      <button class="icon-btn" id="btn-settings" type="button" aria-label="Pengaturan">⚙️</button>
+      <button class="icon-btn" id="btn-stats" type="button" aria-label="Statistik" title="Statistik"><svg class="ico"><use href="#i-stats"/></svg></button>
+      <button class="icon-btn" id="btn-settings" type="button" aria-label="Pengaturan" title="Pengaturan"><svg class="ico"><use href="#i-settings"/></svg></button>
     </div>
   </header>
+  <div class="ornament" aria-hidden="true"></div>
 
   <nav class="modes" aria-label="Pilih mode">
     <button type="button" data-mode="mudah" aria-pressed="false">Mudah</button>
@@ -27,9 +46,10 @@
   </nav>
 
   <div class="subbar">
+    <button id="btn-back-daily" class="chip" type="button" hidden><svg class="ico sm"><use href="#i-back"/></svg>Kata harian</button>
     <span id="puzzle-label"></span>
     <select id="tema-select" aria-label="Kategori tema" hidden></select>
-    <button id="btn-new-day" type="button" hidden>Kata baru tersedia</button>
+    <button id="btn-new-day" class="chip accent" type="button" hidden>Kata baru tersedia</button>
   </div>
   <p id="storage-note" class="note" hidden>Statistik tidak tersimpan di perangkat ini.</p>
 
@@ -37,7 +57,7 @@
     <div id="board" class="board" aria-label="Papan tebakan"></div>
     <div id="error-box" class="error-box" hidden>
       <p id="error-text"></p>
-      <button id="btn-retry" type="button">Muat ulang</button>
+      <button id="btn-retry" class="btn primary" type="button">Muat ulang</button>
     </div>
   </main>
 
@@ -45,48 +65,86 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="announcer" class="sr-only" aria-live="polite"></div>
 
-  <dialog id="dlg-help">
-    <h2>Cara main</h2>
-    <p>Tebak kata dalam 6 kesempatan. Setiap tebakan harus kata yang ada di daftar. Tekan Enter untuk mengirim.</p>
-    <div class="help-examples">
-      <p><span class="tile correct">R</span> Hijau: huruf dan posisinya benar.</p>
-      <p><span class="tile present">U</span> Kuning: huruf ada, tetapi di posisi lain.</p>
-      <p><span class="tile absent">M</span> Abu-abu: huruf tidak ada di jawaban.</p>
+  <dialog id="dlg-help" aria-labelledby="help-title">
+    <header class="dlg-head">
+      <h2 id="help-title">Cara main</h2>
+      <form method="dialog"><button class="icon-btn" aria-label="Tutup"><svg class="ico"><use href="#i-close"/></svg></button></form>
+    </header>
+    <div class="dlg-body">
+      <p>Tebak kata dalam <b>6 kesempatan</b>. Setiap tebakan harus kata yang ada di daftar. Tekan Enter untuk mengirim.</p>
+      <div class="help-examples">
+        <p><span class="tile correct">R</span> Huruf dan posisinya benar.</p>
+        <p><span class="tile present">U</span> Huruf ada, tetapi di posisi lain.</p>
+        <p><span class="tile absent">M</span> Huruf tidak ada di jawaban.</p>
+      </div>
+      <ul class="mode-list">
+        <li><b>Mudah</b> kata 5 huruf</li>
+        <li><b>Sulit</b> kata dasar 7–8 huruf</li>
+        <li><b>Imbuhan</b> kata berimbuhan 7–9 huruf, misalnya <i>berjalan</i></li>
+        <li><b>Tema</b> latihan bebas per kategori</li>
+      </ul>
+      <p class="note">Kata harian berganti pukul 00.00 WIB. Setelah selesai, kamu bisa main lagi dengan kata acak atau mengulang kata hari ini. Ronde ulang tidak dicatat di statistik.</p>
     </div>
-    <ul>
-      <li><b>Mudah</b>: kata 5 huruf.</li>
-      <li><b>Sulit</b>: kata dasar 7–8 huruf.</li>
-      <li><b>Imbuhan</b>: kata berimbuhan 7–9 huruf, misalnya <i>berjalan</i>.</li>
-      <li><b>Tema</b>: latihan bebas per kategori, tanpa statistik.</li>
-    </ul>
-    <p>Kata harian berganti setiap pukul 00.00 WIB.</p>
-    <form method="dialog"><button>Mengerti</button></form>
   </dialog>
 
-  <dialog id="dlg-stats">
-    <h2>Statistik</h2>
-    <div id="result-body"></div>
-    <div id="stats-body"></div>
-    <div class="share-row" id="share-row" hidden>
-      <button id="btn-share-text" type="button">Bagikan teks</button>
-      <button id="btn-share-image" type="button">Bagikan gambar</button>
-      <button id="btn-next-tema" type="button" hidden>Kata lain</button>
+  <dialog id="dlg-stats" aria-labelledby="stats-title">
+    <header class="dlg-head">
+      <h2 id="stats-title">Statistik</h2>
+      <form method="dialog"><button class="icon-btn" aria-label="Tutup"><svg class="ico"><use href="#i-close"/></svg></button></form>
+    </header>
+    <div class="dlg-body">
+      <div id="result-body"></div>
+      <div id="stats-body"></div>
+      <p id="practice-note" class="note center" hidden>Ronde latihan tidak dicatat di statistik.</p>
+      <div id="countdown-box" class="countdown" hidden>
+        <span>Kata harian berikutnya</span>
+        <strong id="countdown">--:--:--</strong>
+      </div>
+      <div class="actions" id="share-row" hidden>
+        <button id="btn-share-text" class="btn primary" type="button"><svg class="ico sm"><use href="#i-share"/></svg>Bagikan teks</button>
+        <button id="btn-share-image" class="btn primary" type="button"><svg class="ico sm"><use href="#i-image"/></svg>Bagikan gambar</button>
+      </div>
+      <div class="actions" id="replay-row" hidden>
+        <button id="btn-practice" class="btn ghost" type="button"><svg class="ico sm"><use href="#i-dice"/></svg>Latihan kata acak</button>
+        <button id="btn-replay" class="btn ghost" type="button"><svg class="ico sm"><use href="#i-replay"/></svg>Ulang kata hari ini</button>
+        <button id="btn-next-tema" class="btn ghost" type="button"><svg class="ico sm"><use href="#i-dice"/></svg>Main lagi</button>
+      </div>
+      <textarea id="share-fallback" readonly hidden aria-label="Teks untuk disalin"></textarea>
     </div>
-    <textarea id="share-fallback" readonly hidden aria-label="Teks untuk disalin"></textarea>
-    <form method="dialog"><button>Tutup</button></form>
   </dialog>
 
-  <dialog id="dlg-settings">
-    <h2>Pengaturan</h2>
-    <label>Tampilan
-      <select id="set-theme">
-        <option value="system">Ikuti sistem</option>
-        <option value="light">Terang</option>
-        <option value="dark">Gelap</option>
-      </select>
-    </label>
-    <label><input type="checkbox" id="set-contrast"> Kontras tinggi (ramah buta warna)</label>
-    <form method="dialog"><button>Tutup</button></form>
+  <dialog id="dlg-settings" aria-labelledby="settings-title">
+    <header class="dlg-head">
+      <h2 id="settings-title">Pengaturan</h2>
+      <form method="dialog"><button class="icon-btn" aria-label="Tutup"><svg class="ico"><use href="#i-close"/></svg></button></form>
+    </header>
+    <div class="dlg-body">
+      <div class="setting stack">
+        <div>
+          <div class="setting-title">Tampilan</div>
+          <div class="setting-desc">Ikuti sistem, atau pilih terang/gelap.</div>
+        </div>
+        <div class="segmented" role="radiogroup" aria-label="Tampilan">
+          <label><input type="radio" name="theme" value="system"><span>Sistem</span></label>
+          <label><input type="radio" name="theme" value="light"><span>Terang</span></label>
+          <label><input type="radio" name="theme" value="dark"><span>Gelap</span></label>
+        </div>
+      </div>
+      <div class="setting">
+        <div>
+          <div class="setting-title" id="contrast-label">Kontras tinggi</div>
+          <div class="setting-desc">Oranye dan biru, ramah buta warna.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="set-contrast" role="switch" aria-labelledby="contrast-label">
+          <span class="track"><span class="thumb"></span></span>
+        </label>
+      </div>
+      <div class="about">
+        <p>Kata harian berganti pukul 00.00 WIB dan sama untuk semua pemain.</p>
+        <p>Data kata: <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0) · <a href="https://github.com/IchigoSky21/wordle" target="_blank" rel="noopener">Kode sumber</a></p>
+      </div>
+    </div>
   </dialog>
 
   <canvas id="share-canvas" hidden></canvas>

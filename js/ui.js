@@ -104,42 +104,64 @@ export function hideError() {
   $('board').hidden = false;
 }
 
-export function renderStats(stats, streak) {
+export function renderStats(stats, streak, highlightRow = 0) {
   const winPct = stats.played ? Math.round((stats.wins / stats.played) * 100) : 0;
   const max = Math.max(1, ...stats.dist);
   const bars = stats.dist
-    .map((n, i) => `<li><span>${i + 1}</span><i style="width:${Math.max(8, (n / max) * 100)}%">${n}</i></li>`)
+    .map((n, i) => `<li class="${i + 1 === highlightRow ? 'current' : ''}"><span>${i + 1}</span>`
+      + `<i style="width:${Math.max(8, (n / max) * 100)}%">${n}</i></li>`)
     .join('');
   $('stats-body').innerHTML = `
     <div class="stat-grid">
-      <div><b>${stats.played}</b><span>Dimainkan</span></div>
-      <div><b>${winPct}%</b><span>Menang</span></div>
-      <div><b>${streak}</b><span>Streak</span></div>
-      <div><b>${stats.maxStreak}</b><span>Streak terbaik</span></div>
+      <div class="stat"><b>${stats.played}</b><span>Dimainkan</span></div>
+      <div class="stat"><b>${winPct}%</b><span>Menang</span></div>
+      <div class="stat"><b>${streak}</b><span>Streak</span></div>
+      <div class="stat"><b>${stats.maxStreak}</b><span>Streak terbaik</span></div>
     </div>
-    <h3>Distribusi tebakan</h3>
+    <h3 class="dist-title">Distribusi tebakan</h3>
     <ol class="dist">${bars}</ol>`;
 }
 
 export function renderStatsNote(text) {
   const p = document.createElement('p');
-  p.className = 'note';
+  p.className = 'note center';
   p.textContent = text;
   $('stats-body').replaceChildren(p);
 }
+
+const WIN_TITLES = ['Luar biasa!', 'Hebat sekali!', 'Mantap!', 'Bagus!', 'Lumayan!', 'Nyaris saja!'];
 
 export function renderResult(result) {
   const el = $('result-body');
   el.replaceChildren();
   if (!result) return;
-  const p = document.createElement('p');
-  p.className = 'result';
-  p.textContent = result.won ? 'Hebat! Tebakanmu benar.' : `Jawabannya: ${result.answer.toUpperCase()}`;
-  el.append(p);
+  const card = document.createElement('div');
+  card.className = `result-card ${result.won ? 'won' : 'lost'}`;
+  const title = document.createElement('p');
+  title.className = 'result-title';
+  title.textContent = result.won
+    ? WIN_TITLES[Math.min(result.guessCount, WIN_TITLES.length) - 1]
+    : 'Belum beruntung. Jawabannya:';
+  const tiles = document.createElement('div');
+  tiles.className = 'answer-tiles';
+  tiles.setAttribute('aria-label', `Jawaban: ${result.answer.toUpperCase()}`);
+  for (const ch of result.answer) {
+    const t = document.createElement('span');
+    t.className = 'mini-tile';
+    t.textContent = ch;
+    t.setAttribute('aria-hidden', 'true');
+    tiles.append(t);
+  }
+  card.append(title, tiles);
   if (result.breakdown) {
     const b = document.createElement('p');
     b.className = 'breakdown';
     b.textContent = result.breakdown;
-    el.append(b);
+    card.append(b);
   }
+  el.append(card);
+}
+
+export function setCountdown(text) {
+  $('countdown').textContent = text;
 }

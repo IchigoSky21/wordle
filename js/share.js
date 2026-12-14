@@ -9,7 +9,8 @@ export const COLORS = {
 };
 
 export function shareHeader({ daily, dayNumber, modeLabel, categoryLabel }) {
-  return daily ? `Kata Harian #${dayNumber} · ${modeLabel}` : `Latihan · Tema ${categoryLabel}`;
+  if (daily) return `Kata Harian #${dayNumber} · ${modeLabel}`;
+  return categoryLabel ? `Latihan · Tema ${categoryLabel}` : `Latihan · ${modeLabel}`;
 }
 
 export function scoreLabel({ won, guessCount, maxGuesses }) {

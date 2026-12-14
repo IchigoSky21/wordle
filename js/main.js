@@ -1,6 +1,8 @@
 import { MODES, MAX_GUESSES, SITE_URL, TEMA_LABELS } from './config.js';
 import { createGame, submitGuess, letterStates } from './engine.js';
-import { wibDateString, dayNumber, dailyAnswer } from './daily.js';
+import {
+  wibDateString, dayNumber, dailyAnswer, msUntilNextWibMidnight, formatCountdown, pickRandom,
+} from './daily.js';
 import {
   createStore, loadStats, saveStats, recordResult, effectiveStreak,
   loadProgress, saveProgress, loadSettings, saveSettings,
@@ -24,8 +26,12 @@ const ERRORS = { 'too-short': 'Hurufnya kurang', 'not-in-list': 'Tidak ada di da
 
 const app = {
   mode: 'mudah',
+  // 'daily' = kata harian (dicatat), 'practice' = kata acak, 'replay' = ulang kata hari ini.
+  session: 'daily',
   day: null,
   dateStr: null,
+  answers: null,
+  dailyEntry: null,
   entry: null,
   valid: null,
   game: null,
@@ -37,12 +43,14 @@ const app = {
   temaCategory: 'kuliner',
 };
 
-const isDaily = () => MODES[app.mode].daily;
+const isDailyMode = () => MODES[app.mode].daily;
+const isRecorded = () => isDailyMode() && app.session === 'daily';
 
 function applySettings() {
   document.documentElement.dataset.theme = app.settings.theme;
   document.body.classList.toggle('high-contrast', app.settings.highContrast);
-  $('set-theme').value = app.settings.theme;
+  const radio = document.querySelector(`input[name="theme"][value="${app.settings.theme}"]`);
+  if (radio) radio.checked = true;
   $('set-contrast').checked = app.settings.highContrast;
 }
 
@@ -56,37 +64,56 @@ function render() {
   app.revealRow = -1;
 }
 
+function setLabel(text) {
+  $('puzzle-label').textContent = text;
+  $('btn-back-daily').hidden = !(isDailyMode() && app.session !== 'daily');
+}
+
 async function startDaily(mode) {
+  app.session = 'daily';
   app.dateStr = wibDateString();
   app.day = dayNumber(app.dateStr);
-  const answers = await loadAnswers(mode);
-  app.entry = dailyAnswer(answers, app.day);
+  app.answers = await loadAnswers(mode);
+  app.dailyEntry = dailyAnswer(app.answers, app.day);
+  app.entry = app.dailyEntry;
   app.valid = await loadValidSet(app.entry.word.length);
   const saved = loadProgress(store, mode, app.day);
   app.game = saved && saved.answer === app.entry.word
     ? saved
     : createGame({ answer: app.entry.word, maxGuesses: MAX_GUESSES });
-  $('puzzle-label').textContent = `#${app.day} · ${MODES[mode].label} · ${app.entry.word.length} huruf`;
+  setLabel(`#${app.day} · ${MODES[mode].label} · ${app.entry.word.length} huruf`);
+}
+
+// Ronde tambahan di mode harian: tidak dicatat di statistik dan tidak menimpa progres harian.
+async function startPractice(kind) {
+  app.session = kind;
+  app.entry = kind === 'replay' ? app.dailyEntry : pickRandom(app.answers, app.dailyEntry.word);
+  app.valid = await loadValidSet(app.entry.word.length);
+  app.game = createGame({ answer: app.entry.word, maxGuesses: MAX_GUESSES });
+  app.current = '';
+  const what = kind === 'replay' ? `Ulang #${app.day}` : 'Latihan';
+  setLabel(`${what} · ${MODES[app.mode].label} · ${app.entry.word.length} huruf`);
+  render();
 }
 
 async function startTema() {
+  app.session = 'practice';
   app.tema ??= await loadTema();
   const sel = $('tema-select');
   if (!sel.options.length) {
     for (const key of Object.keys(app.tema)) sel.add(new Option(TEMA_LABELS[key] ?? key, key));
     sel.value = app.temaCategory;
   }
-  const words = app.tema[app.temaCategory];
-  const word = words[Math.floor(Math.random() * words.length)];
+  const word = pickRandom(app.tema[app.temaCategory], app.entry?.word);
   app.entry = { word };
   app.day = null;
   app.dateStr = null;
   app.valid = await loadValidSet(word.length);
   app.game = createGame({ answer: word, maxGuesses: MAX_GUESSES });
-  $('puzzle-label').textContent = `Latihan · ${TEMA_LABELS[app.temaCategory]} · ${word.length} huruf`;
+  setLabel(`Latihan · ${TEMA_LABELS[app.temaCategory]} · ${word.length} huruf`);
 }
 
-async function startMode(mode) {
+async function startMode(mode, { showFinished = true } = {}) {
   app.mode = mode;
   app.current = '';
   app.busy = true;
@@ -100,7 +127,7 @@ async function startMode(mode) {
     if (MODES[mode].daily) await startDaily(mode);
     else await startTema();
     render();
-    if (app.game.status !== 'playing') openStats();
+    if (showFinished && app.game.status !== 'playing') openStats();
   } catch (err) {
     console.error(err);
     ui.showError('Daftar kata gagal dimuat. Periksa koneksi lalu coba lagi.');
@@ -135,11 +162,11 @@ function submit() {
   const guess = state.guesses.at(-1);
   const ev = state.evaluations.at(-1);
   ui.announce(`Tebakan ${rowIndex + 1}: ${[...guess].map((ch, i) => `${ch.toUpperCase()} ${ui.STATUS_LABEL[ev[i]]}`).join(', ')}`);
-  if (isDaily()) saveProgress(store, app.mode, app.day, state);
+  if (isRecorded()) saveProgress(store, app.mode, app.day, state);
   render();
 
   if (state.status !== 'playing') {
-    if (isDaily()) {
+    if (isRecorded()) {
       const stats = recordResult(loadStats(store, app.mode), {
         day: app.day, won: state.status === 'won', guessCount: state.guesses.length,
       });
@@ -159,19 +186,38 @@ function breakdownText() {
   return `${word} = ${[parts[0], root, parts[1]].filter(Boolean).join(' + ')}`;
 }
 
+let countdownTimer;
+function startCountdown() {
+  const tick = () => ui.setCountdown(formatCountdown(msUntilNextWibMidnight()));
+  tick();
+  clearInterval(countdownTimer);
+  countdownTimer = setInterval(tick, 1000);
+}
+
 function openStats() {
-  if (isDaily()) {
-    const s = loadStats(store, app.mode);
-    ui.renderStats(s, effectiveStreak(s, dayNumber(wibDateString())));
-  } else {
-    ui.renderStatsNote('Mode latihan tidak menyimpan statistik.');
-  }
   const finished = !!app.game && app.game.status !== 'playing';
+  if (isDailyMode()) {
+    const s = loadStats(store, app.mode);
+    const highlight = isRecorded() && app.game?.status === 'won' ? app.game.guesses.length : 0;
+    ui.renderStats(s, effectiveStreak(s, dayNumber(wibDateString())), highlight);
+    $('countdown-box').hidden = false;
+    startCountdown();
+  } else {
+    ui.renderStatsNote('Mode Tema adalah latihan bebas, jadi tidak menyimpan statistik.');
+    $('countdown-box').hidden = true;
+  }
   ui.renderResult(finished
-    ? { won: app.game.status === 'won', answer: app.game.answer, breakdown: breakdownText() }
+    ? {
+      won: app.game.status === 'won', answer: app.game.answer,
+      guessCount: app.game.guesses.length, breakdown: breakdownText(),
+    }
     : null);
+  $('practice-note').hidden = !(isDailyMode() && app.session !== 'daily');
   $('share-row').hidden = !finished;
-  $('btn-next-tema').hidden = !(finished && !isDaily());
+  $('replay-row').hidden = !finished;
+  $('btn-practice').hidden = !isDailyMode();
+  $('btn-replay').hidden = !isDailyMode();
+  $('btn-next-tema').hidden = isDailyMode();
   $('share-fallback').hidden = true;
   if (!$('dlg-stats').open) $('dlg-stats').showModal();
 }
@@ -179,8 +225,8 @@ function openStats() {
 function shareInfo() {
   return {
     header: shareHeader({
-      daily: isDaily(), dayNumber: app.day, modeLabel: MODES[app.mode].label,
-      categoryLabel: TEMA_LABELS[app.temaCategory],
+      daily: isRecorded(), dayNumber: app.day, modeLabel: MODES[app.mode].label,
+      categoryLabel: isDailyMode() ? undefined : TEMA_LABELS[app.temaCategory],
     }),
     score: scoreLabel({
       won: app.game.status === 'won', guessCount: app.game.guesses.length, maxGuesses: app.game.maxGuesses,
@@ -196,11 +242,18 @@ function updateSettings(patch) {
   applySettings();
 }
 
+function closeStatsThen(fn) {
+  $('dlg-stats').close();
+  fn();
+}
+
 function wireEvents() {
   document.querySelectorAll('.modes button').forEach((b) => {
     b.addEventListener('click', () => {
       b.blur();
+      const backToDaily = MODES[b.dataset.mode].daily && app.session !== 'daily';
       if (b.dataset.mode !== app.mode || !app.game) startMode(b.dataset.mode);
+      else if (backToDaily) startMode(b.dataset.mode, { showFinished: false });
     });
   });
 
@@ -209,17 +262,20 @@ function wireEvents() {
   $('btn-settings').addEventListener('click', () => $('dlg-settings').showModal());
   $('btn-retry').addEventListener('click', () => startMode(app.mode));
   $('btn-new-day').addEventListener('click', () => startMode(app.mode));
+  $('btn-back-daily').addEventListener('click', () => startMode(app.mode, { showFinished: false }));
+  $('dlg-stats').addEventListener('close', () => clearInterval(countdownTimer));
 
   $('tema-select').addEventListener('change', (e) => {
     app.temaCategory = e.target.value;
     startMode('tema');
   });
-  $('btn-next-tema').addEventListener('click', () => {
-    $('dlg-stats').close();
-    startMode('tema');
-  });
+  $('btn-next-tema').addEventListener('click', () => closeStatsThen(() => startMode('tema')));
+  $('btn-practice').addEventListener('click', () => closeStatsThen(() => startPractice('practice')));
+  $('btn-replay').addEventListener('click', () => closeStatsThen(() => startPractice('replay')));
 
-  $('set-theme').addEventListener('change', (e) => updateSettings({ theme: e.target.value }));
+  document.querySelectorAll('input[name="theme"]').forEach((r) => {
+    r.addEventListener('change', () => updateSettings({ theme: r.value }));
+  });
   $('set-contrast').addEventListener('change', (e) => updateSettings({ highContrast: e.target.checked }));
 
   $('btn-share-text').addEventListener('click', async () => {
@@ -237,9 +293,9 @@ function wireEvents() {
   $('btn-share-image').addEventListener('click', async () => {
     const canvas = $('share-canvas');
     drawShareImage(canvas, { ...shareInfo(), dateLabel: app.dateStr ?? wibDateString() });
-    const name = isDaily()
+    const name = isRecorded()
       ? `kata-harian-${app.mode}-${app.day}.png`
-      : `kata-harian-tema-${app.temaCategory}.png`;
+      : `kata-harian-latihan-${isDailyMode() ? app.mode : app.temaCategory}.png`;
     const result = await shareImage(canvas, name);
     if (result === 'downloaded') ui.toast('Gambar diunduh');
   });
@@ -257,7 +313,7 @@ function wireEvents() {
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && isDaily() && app.dateStr && wibDateString() !== app.dateStr) {
+    if (document.visibilityState === 'visible' && isDailyMode() && app.dateStr && wibDateString() !== app.dateStr) {
       $('btn-new-day').hidden = false;
     }
   });

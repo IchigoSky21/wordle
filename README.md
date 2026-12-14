@@ -8,7 +8,7 @@ Game tebak kata Bahasa Indonesia, statis tanpa backend. Main di: https://ichigos
 - **Imbuhan**: kata berimbuhan 7–9 huruf, dengan uraian akar dan imbuhan setelah selesai (harian)
 - **Tema**: latihan bebas per kategori (Kuliner, Daerah, Istilah IT)
 
-Kata harian berganti pukul 00.00 WIB dan sama untuk semua pemain. Statistik disimpan di `localStorage` browser masing-masing.
+Kata harian berganti pukul 00.00 WIB dan sama untuk semua pemain. Setelah selesai, pemain bisa **Latihan kata acak** atau **Ulang kata hari ini**; ronde tambahan ini tidak dicatat di statistik. Statistik disimpan di `localStorage` browser masing-masing.
 
 ## Catatan kejujuran
 Jawaban di-encode ringan (XOR + base64) supaya tidak terbaca sekilas. Ini **bukan** pengaman anti-curang: siapa pun bisa melihat jawaban lewat DevTools.

@@ -49,3 +49,7 @@ test('shareText fallback ke clipboard, lalu manual', async () => {
   assert.equal(copied, 'halo');
   assert.equal(await shareText('halo', {}), 'manual');
 });
+
+test('header latihan di mode harian memakai nama mode', () => {
+  assert.equal(shareHeader({ daily: false, modeLabel: 'Sulit' }), 'Latihan · Sulit');
+});

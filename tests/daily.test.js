@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wibDateString, dayNumber, dailyAnswer } from '../js/daily.js';
+import { wibDateString, dayNumber, dailyAnswer, msUntilNextWibMidnight, formatCountdown, pickRandom } from '../js/daily.js';
 
 test('23:59 WIB masih tanggal yang sama, 00:00 WIB sudah berganti', () => {
   assert.equal(wibDateString(new Date('2026-12-14T16:59:59Z')), '2026-12-14');
@@ -39,4 +39,24 @@ test('dailyAnswer berputar (modulo) saat daftar habis', () => {
 
 test('dailyAnswer melempar error untuk daftar kosong', () => {
   assert.throws(() => dailyAnswer([], 1), /kosong/);
+});
+
+test('hitung mundur ke tengah malam WIB berikutnya', () => {
+  assert.equal(msUntilNextWibMidnight(new Date('2026-12-14T16:59:59Z')), 1000);
+  assert.equal(msUntilNextWibMidnight(new Date('2026-12-14T17:00:00Z')), 86_400_000);
+  assert.equal(msUntilNextWibMidnight(new Date('2026-12-14T05:00:00Z')), 12 * 3_600_000);
+});
+
+test('formatCountdown menampilkan JJ:MM:DD', () => {
+  assert.equal(formatCountdown(3_723_000), '01:02:03');
+  assert.equal(formatCountdown(999), '00:00:00');
+  assert.equal(formatCountdown(-5), '00:00:00');
+});
+
+test('pickRandom melewati kata yang dikecualikan', () => {
+  const list = [{ word: 'rumah' }, { word: 'makan' }, { word: 'pergi' }];
+  assert.deepEqual(pickRandom(list, 'rumah', () => 0), { word: 'makan' });
+  assert.deepEqual(pickRandom(list, 'rumah', () => 0.99), { word: 'pergi' });
+  assert.equal(pickRandom(['a', 'b'], 'a', () => 0.5), 'b');
+  assert.throws(() => pickRandom([{ word: 'rumah' }], 'rumah'), /kosong/);
 });

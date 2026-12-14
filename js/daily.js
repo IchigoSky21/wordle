@@ -26,3 +26,23 @@ export function dailyAnswer(list, n) {
   if (!list.length) throw new Error('Daftar jawaban kosong');
   return list[(n - 1) % list.length];
 }
+
+const WIB_OFFSET_MS = 7 * 3_600_000; // WIB = UTC+7, tanpa DST
+
+export function msUntilNextWibMidnight(now = new Date()) {
+  const sinceMidnight = (((now.getTime() + WIB_OFFSET_MS) % DAY_MS) + DAY_MS) % DAY_MS;
+  return DAY_MS - sinceMidnight;
+}
+
+export function formatCountdown(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`;
+}
+
+// Ambil entri acak (string atau {word}) selain excludeWord. rand bisa diganti untuk tes.
+export function pickRandom(list, excludeWord, rand = Math.random) {
+  const pool = list.filter((x) => (typeof x === 'string' ? x : x.word) !== excludeWord);
+  if (!pool.length) throw new Error('Daftar jawaban kosong');
+  return pool[Math.floor(rand() * pool.length)];
+}
