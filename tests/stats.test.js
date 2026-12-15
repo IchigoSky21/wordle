@@ -105,5 +105,7 @@ test('pengaturan memakai default dan bisa disimpan', () => {
   const store = createStore(memoryStorage());
   assert.deepEqual(loadSettings(store), DEFAULT_SETTINGS);
   saveSettings(store, { theme: 'dark', highContrast: true });
-  assert.deepEqual(loadSettings(store), { theme: 'dark', highContrast: true });
+  assert.deepEqual(loadSettings(store), { theme: 'dark', highContrast: true, keyboard: 'game' });
+  saveSettings(store, { theme: 'light', highContrast: false, keyboard: 'native' });
+  assert.equal(loadSettings(store).keyboard, 'native');
 });

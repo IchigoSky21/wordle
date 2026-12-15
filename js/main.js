@@ -1,5 +1,5 @@
 import { MODES, MAX_GUESSES, SITE_URL, TEMA_LABELS } from './config.js';
-import { createGame, submitGuess, letterStates } from './engine.js';
+import { createGame, submitGuess, letterStates, normalizeTyped } from './engine.js';
 import {
   wibDateString, dayNumber, dailyAnswer, msUntilNextWibMidnight, formatCountdown, pickRandom,
 } from './daily.js';
@@ -45,6 +45,7 @@ const app = {
 
 const isDailyMode = () => MODES[app.mode].daily;
 const isRecorded = () => isDailyMode() && app.session === 'daily';
+const isNative = () => app.settings.keyboard === 'native';
 
 function applySettings() {
   document.documentElement.dataset.theme = app.settings.theme;
@@ -52,6 +53,11 @@ function applySettings() {
   const radio = document.querySelector(`input[name="theme"][value="${app.settings.theme}"]`);
   if (radio) radio.checked = true;
   $('set-contrast').checked = app.settings.highContrast;
+  document.body.classList.toggle('kb-native', isNative());
+  const kb = document.querySelector(`input[name="keyboard"][value="${app.settings.keyboard}"]`);
+  if (kb) kb.checked = true;
+  $('kb-toggle-text').textContent = isNative() ? 'Pakai keyboard game' : 'Pakai keyboard HP';
+  if (app.game) render();
 }
 
 function render() {
@@ -59,8 +65,14 @@ function render() {
   ui.renderBoard({
     length: g.answer.length, maxGuesses: g.maxGuesses, guesses: g.guesses,
     evaluations: g.evaluations, current: app.current, revealRow: app.revealRow,
+    activeRow: g.status === 'playing' ? g.guesses.length : -1,
   });
-  ui.renderKeyboard(letterStates(g), onKey);
+  const states = letterStates(g);
+  ui.renderKeyboard(states, onKey);
+  ui.renderLetterStrip(states);
+  const input = $('native-input');
+  if (input.value !== app.current) input.value = app.current;
+  $('native-hint').hidden = !(isNative() && g.status === 'playing');
   app.revealRow = -1;
 }
 
@@ -166,6 +178,7 @@ function submit() {
   render();
 
   if (state.status !== 'playing') {
+    $('native-input').blur(); // tutup keyboard HP saat permainan selesai
     if (isRecorded()) {
       const stats = recordResult(loadStats(store, app.mode), {
         day: app.day, won: state.status === 'won', guessCount: state.guesses.length,
@@ -277,6 +290,32 @@ function wireEvents() {
     r.addEventListener('change', () => updateSettings({ theme: r.value }));
   });
   $('set-contrast').addEventListener('change', (e) => updateSettings({ highContrast: e.target.checked }));
+  document.querySelectorAll('input[name="keyboard"]').forEach((r) => {
+    r.addEventListener('change', () => updateSettings({ keyboard: r.value }));
+  });
+
+  // Keyboard HP: input tak terlihat di atas papan. Nilai input selalu disamakan dengan app.current.
+  const input = $('native-input');
+  input.addEventListener('input', () => {
+    if (app.busy || !app.game || app.game.status !== 'playing') {
+      input.value = app.current;
+      return;
+    }
+    app.current = normalizeTyped(input.value, app.game.answer.length);
+    render();
+  });
+  $('native-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    onKey('enter');
+  });
+  input.addEventListener('focus', () => {
+    setTimeout(() => $('board').scrollIntoView({ block: 'center', behavior: 'smooth' }), 300);
+  });
+  $('btn-kb-toggle').hidden = !matchMedia('(pointer: coarse)').matches;
+  $('btn-kb-toggle').addEventListener('click', () => {
+    updateSettings({ keyboard: isNative() ? 'game' : 'native' });
+    if (isNative()) input.focus(); // di dalam klik pengguna, jadi keyboard HP ikut terbuka
+  });
 
   $('btn-share-text').addEventListener('click', async () => {
     const text = buildShareText({ ...shareInfo(), url: SITE_URL });

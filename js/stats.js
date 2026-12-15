@@ -90,7 +90,7 @@ export function saveProgress(store, mode, day, game) {
   return store.write(progressKey(mode), { day, game });
 }
 
-export const DEFAULT_SETTINGS = { theme: 'system', highContrast: false };
+export const DEFAULT_SETTINGS = { theme: 'system', highContrast: false, keyboard: 'game' };
 
 export function loadSettings(store) {
   const s = store.read(SETTINGS_KEY, null);

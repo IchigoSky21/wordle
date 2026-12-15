@@ -2,7 +2,7 @@ export const STATUS_LABEL = { correct: 'benar', present: 'ada, posisi salah', ab
 
 const $ = (id) => document.getElementById(id);
 
-export function renderBoard({ length, maxGuesses, guesses, evaluations, current, revealRow = -1 }) {
+export function renderBoard({ length, maxGuesses, guesses, evaluations, current, revealRow = -1, activeRow = -1 }) {
   const board = $('board');
   board.style.setProperty('--cols', length);
   board.replaceChildren();
@@ -11,6 +11,7 @@ export function renderBoard({ length, maxGuesses, guesses, evaluations, current,
     row.className = 'row';
     row.setAttribute('role', 'group');
     row.setAttribute('aria-label', `Tebakan ${r + 1}`);
+    if (r === activeRow) row.classList.add('active');
     const word = r < guesses.length ? guesses[r] : r === guesses.length ? current : '';
     for (let c = 0; c < length; c++) {
       const tile = document.createElement('div');
@@ -70,6 +71,20 @@ export function renderKeyboard(states, onKey) {
     btn.blur(); // agar Enter dari keyboard fisik tidak memicu tombol ini lagi
     onKey(btn.dataset.key);
   };
+}
+
+export function renderLetterStrip(states) {
+  const el = $('letter-strip');
+  el.replaceChildren();
+  for (const ch of 'abcdefghijklmnopqrstuvwxyz') {
+    const s = document.createElement('span');
+    s.textContent = ch;
+    if (states[ch]) {
+      s.className = states[ch];
+      s.setAttribute('aria-label', `${ch.toUpperCase()}, ${STATUS_LABEL[states[ch]]}`);
+    }
+    el.append(s);
+  }
 }
 
 let toastTimer;

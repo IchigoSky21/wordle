@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateGuess, createGame, submitGuess, letterStates } from '../js/engine.js';
+import { evaluateGuess, createGame, submitGuess, letterStates, normalizeTyped } from '../js/engine.js';
 
 const C = 'correct', P = 'present', A = 'absent';
 const WORDS = ['harum', 'makan', 'tidak', 'pergi', 'orang', 'waktu'];
@@ -71,4 +71,11 @@ test('state immutable dan bisa diserialisasi JSON', () => {
 test('letterStates memilih status terbaik per huruf', () => {
   const { state } = submitGuess(createGame({ answer: 'makan', maxGuesses: 6 }), 'nanas', () => true);
   assert.deepEqual(letterStates(state), { n: P, a: C, s: A });
+});
+
+test('normalizeTyped membersihkan input keyboard HP', () => {
+  assert.equal(normalizeTyped('Ru mah', 5), 'rumah');
+  assert.equal(normalizeTyped('RUMAHKU', 5), 'rumah');
+  assert.equal(normalizeTyped('café1', 9), 'cafe');
+  assert.equal(normalizeTyped('', 5), '');
 });

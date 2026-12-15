@@ -46,3 +46,8 @@ export function letterStates(state) {
   });
   return out;
 }
+
+// Bersihkan teks dari keyboard HP: huruf kecil, buang aksen/spasi/angka, potong ke panjang kata.
+export function normalizeTyped(value, maxLength) {
+  return value.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '').slice(0, maxLength);
+}

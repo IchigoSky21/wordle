@@ -21,6 +21,7 @@
       <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="m4 17 5-5 4 4 2.5-2.5L20 18"/><path class="fill" d="M16 7.4 17.1 8.5 16 9.6 14.9 8.5z"/></symbol>
       <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" class="fill"/><circle cx="15" cy="15" r="1.1" class="fill"/><circle cx="15" cy="9" r="1.1" class="fill"/><circle cx="9" cy="15" r="1.1" class="fill"/><circle cx="12" cy="12" r="1.1" class="fill"/></symbol>
       <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
     </defs>
   </svg>
@@ -54,13 +55,23 @@
   <p id="storage-note" class="note" hidden>Statistik tidak tersimpan di perangkat ini.</p>
 
   <main>
-    <div id="board" class="board" aria-label="Papan tebakan"></div>
+    <div class="board-wrap">
+      <div id="board" class="board" aria-label="Papan tebakan"></div>
+      <form id="native-form" class="native-form" autocomplete="off">
+        <input id="native-input" type="text" inputmode="text" enterkeyhint="send" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Ketik tebakan, tekan Enter untuk mengirim">
+      </form>
+    </div>
     <div id="error-box" class="error-box" hidden>
       <p id="error-text"></p>
       <button id="btn-retry" class="btn primary" type="button">Muat ulang</button>
     </div>
   </main>
 
+  <div class="kb-tools">
+    <div id="letter-strip" class="letter-strip" aria-label="Huruf yang sudah dicoba"></div>
+    <p id="native-hint" class="note center" hidden>Ketuk papan untuk mengetik, lalu tekan Enter/Kirim.</p>
+    <button id="btn-kb-toggle" class="chip" type="button" hidden><svg class="ico sm"><use href="#i-keyboard"/></svg><span id="kb-toggle-text">Pakai keyboard HP</span></button>
+  </div>
   <div id="keyboard" class="keyboard" aria-label="Keyboard"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <div id="announcer" class="sr-only" aria-live="polite"></div>
@@ -128,6 +139,16 @@
           <label><input type="radio" name="theme" value="system"><span>Sistem</span></label>
           <label><input type="radio" name="theme" value="light"><span>Terang</span></label>
           <label><input type="radio" name="theme" value="dark"><span>Gelap</span></label>
+        </div>
+      </div>
+      <div class="setting stack">
+        <div>
+          <div class="setting-title">Keyboard</div>
+          <div class="setting-desc">Keyboard game menampilkan warna tiap huruf. Keyboard HP terasa lebih familiar.</div>
+        </div>
+        <div class="segmented two" role="radiogroup" aria-label="Keyboard">
+          <label><input type="radio" name="keyboard" value="game"><span>Game</span></label>
+          <label><input type="radio" name="keyboard" value="native"><span>Bawaan HP</span></label>
         </div>
       </div>
       <div class="setting">
