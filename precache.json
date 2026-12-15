@@ -1,0 +1,23 @@
+[
+  "./",
+  "index.html",
+  "css/style.css",
+  "js/config.js",
+  "js/daily.js",
+  "js/engine.js",
+  "js/links.js",
+  "js/main.js",
+  "js/share.js",
+  "js/stats.js",
+  "js/ui.js",
+  "js/words.js",
+  "data/answers-imbuhan.json",
+  "data/answers-mudah.json",
+  "data/answers-sulit.json",
+  "data/tema.json",
+  "data/valid-5.json",
+  "data/valid-6.json",
+  "data/valid-7.json",
+  "data/valid-8.json",
+  "data/valid-9.json"
+]

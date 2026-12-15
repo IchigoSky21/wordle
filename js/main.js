@@ -9,6 +9,7 @@ import {
 } from './stats.js';
 import { loadAnswers, loadValidSet, loadTema } from './words.js';
 import { shareHeader, scoreLabel, buildShareText, shareText, drawShareImage, shareImage } from './share.js';
+import { kbbiUrl, reportIssueUrl } from './links.js';
 import * as ui from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -232,6 +233,17 @@ function openStats() {
   $('btn-replay').hidden = !isDailyMode();
   $('btn-next-tema').hidden = isDailyMode();
   $('share-fallback').hidden = true;
+  $('links-row').hidden = !finished;
+  if (finished) {
+    $('link-kbbi').href = kbbiUrl(app.game.answer);
+    $('link-report').href = reportIssueUrl({
+      word: app.game.answer,
+      modeLabel: isDailyMode() ? MODES[app.mode].label : `Tema ${TEMA_LABELS[app.temaCategory]}`,
+      puzzle: isRecorded() ? `#${app.day}` : app.session === 'replay' ? `Ulang #${app.day}` : 'Latihan',
+      breakdown: breakdownText(),
+      date: wibDateString(),
+    });
+  }
   if (!$('dlg-stats').open) $('dlg-stats').showModal();
 }
 
@@ -362,3 +374,8 @@ applySettings();
 $('storage-note').hidden = store.available;
 wireEvents();
 startMode('mudah');
+
+// Offline: service worker menyimpan file game agar tetap bisa dimainkan tanpa internet.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  navigator.serviceWorker.register('sw.js').catch((err) => console.warn('Service worker gagal didaftarkan', err));
+}

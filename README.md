@@ -1,14 +1,21 @@
 # Kata Harian — Wordle Bahasa Indonesia
 
+[![Tes](https://github.com/IchigoSky21/wordle/actions/workflows/tests.yml/badge.svg)](https://github.com/IchigoSky21/wordle/actions/workflows/tests.yml)
+
 Game tebak kata Bahasa Indonesia, statis tanpa backend. Main di: https://ichigosky21.github.io/wordle/
 
 ## Mode
 - **Mudah**: kata 5 huruf (harian)
 - **Sulit**: kata dasar 7–8 huruf (harian)
 - **Imbuhan**: kata berimbuhan 7–9 huruf, dengan uraian akar dan imbuhan setelah selesai (harian)
-- **Tema**: latihan bebas per kategori (Kuliner, Daerah, Istilah IT)
+- **Tema**: latihan bebas per kategori (Kuliner, Daerah, Hewan, Profesi, Olahraga)
 
 Kata harian berganti pukul 00.00 WIB dan sama untuk semua pemain. Setelah selesai, pemain bisa **Latihan kata acak** atau **Ulang kata hari ini**; ronde tambahan ini tidak dicatat di statistik. Di HP, pemain bisa memilih keyboard bawaan HP (Pengaturan → Keyboard, atau tombol di bawah papan). Statistik disimpan di `localStorage` browser masing-masing.
+
+## Fitur lain
+- Setelah selesai: tautan **Arti di KBBI** (KBBI Daring resmi) dan **Laporkan kata** (membuka GitHub Issue yang sudah terisi).
+- **Offline**: setelah dibuka sekali, game tetap bisa dimainkan tanpa internet (service worker `sw.js`, daftar file di `precache.json`). Saat online, selalu memuat versi terbaru.
+- Setiap file JS/data baru wajib dimasukkan ke `precache.json`; tes `tests/precache.test.js` akan gagal jika lupa.
 
 ## Catatan kejujuran
 Jawaban di-encode ringan (XOR + base64) supaya tidak terbaca sekilas. Ini **bukan** pengaman anti-curang: siapa pun bisa melihat jawaban lewat DevTools.

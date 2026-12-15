@@ -12,4 +12,6 @@ export const MODES = {
   tema: { label: 'Tema', daily: false },
 };
 
-export const TEMA_LABELS = { kuliner: 'Kuliner', daerah: 'Daerah', it: 'Istilah IT' };
+export const TEMA_LABELS = {
+  kuliner: 'Kuliner', daerah: 'Daerah', hewan: 'Hewan', profesi: 'Profesi', olahraga: 'Olahraga',
+};

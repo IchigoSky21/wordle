@@ -4,7 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kata Harian — Wordle Bahasa Indonesia</title>
-  <meta name="description" content="Tebak kata Bahasa Indonesia setiap hari. Mode Mudah, Sulit, Imbuhan, dan Tema.">
+  <meta name="description" content="Tebak kata Bahasa Indonesia setiap hari dalam 6 kesempatan. Mode Mudah, Sulit, Imbuhan, dan Tema.">
+  <link rel="canonical" href="https://ichigosky21.github.io/wordle/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Kata Harian">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="Kata Harian — Wordle Bahasa Indonesia">
+  <meta property="og:description" content="Tebak kata Bahasa Indonesia setiap hari dalam 6 kesempatan. Mode Mudah, Sulit, Imbuhan, dan Tema.">
+  <meta property="og:url" content="https://ichigosky21.github.io/wordle/">
+  <meta property="og:image" content="https://ichigosky21.github.io/wordle/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kata Harian: papan tebak kata bernuansa Nusantara">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#b5532c">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 4 96 50 50 96 4 50z' fill='%23b5532c'/><text x='50' y='66' font-size='46' text-anchor='middle' fill='%23f7efe2' font-family='Georgia,serif' font-weight='700'>K</text></svg>">
   <link rel="stylesheet" href="css/style.css">
@@ -22,6 +34,8 @@
       <symbol id="i-dice" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r="1.1" class="fill"/><circle cx="15" cy="15" r="1.1" class="fill"/><circle cx="15" cy="9" r="1.1" class="fill"/><circle cx="9" cy="15" r="1.1" class="fill"/><circle cx="12" cy="12" r="1.1" class="fill"/></symbol>
       <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4h4"/></symbol>
       <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14h8"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.5 21V4"/><path d="M5.5 4.5h11l-2.2 4 2.2 4h-11"/></symbol>
       <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6 8.5 12l6 6"/></symbol>
     </defs>
   </svg>
@@ -120,6 +134,10 @@
         <button id="btn-replay" class="btn ghost" type="button"><svg class="ico sm"><use href="#i-replay"/></svg>Ulang kata hari ini</button>
         <button id="btn-next-tema" class="btn ghost" type="button"><svg class="ico sm"><use href="#i-dice"/></svg>Main lagi</button>
       </div>
+      <div class="links-row" id="links-row" hidden>
+        <a id="link-kbbi" class="text-link" target="_blank" rel="noopener"><svg class="ico sm"><use href="#i-book"/></svg>Arti di KBBI</a>
+        <a id="link-report" class="text-link" target="_blank" rel="noopener"><svg class="ico sm"><use href="#i-flag"/></svg>Laporkan kata</a>
+      </div>
       <textarea id="share-fallback" readonly hidden aria-label="Teks untuk disalin"></textarea>
     </div>
   </dialog>
@@ -162,7 +180,7 @@
         </label>
       </div>
       <div class="about">
-        <p>Kata harian berganti pukul 00.00 WIB dan sama untuk semua pemain.</p>
+        <p>Kata harian berganti pukul 00.00 WIB dan sama untuk semua pemain. Setelah dibuka sekali, game tetap bisa dimainkan tanpa internet.</p>
         <p>Data kata: <a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener">FrequencyWords</a> (CC BY-SA 4.0) · <a href="https://github.com/IchigoSky21/wordle" target="_blank" rel="noopener">Kode sumber</a></p>
       </div>
     </div>
