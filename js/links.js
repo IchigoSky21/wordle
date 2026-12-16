@@ -1,8 +1,9 @@
 export const REPO_URL = 'https://github.com/IchigoSky21/wordle';
 
 // Hanya tautan ke KBBI Daring resmi; isi KBBI tidak disalin (hak cipta Badan Bahasa).
+// Domain lama kbbi.kemdikbud.go.id sudah diganti sejak kementerian berganti nama (Kemendikdasmen).
 export function kbbiUrl(word) {
-  return `https://kbbi.kemdikbud.go.id/entri/${encodeURIComponent(word)}`;
+  return `https://kbbi.kemendikdasmen.go.id/entri/${encodeURIComponent(word)}`;
 }
 
 // Tautan "issue baru" GitHub yang sudah terisi, untuk melaporkan kata atau uraian imbuhan yang keliru.

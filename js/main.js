@@ -234,6 +234,7 @@ function openStats() {
   $('btn-next-tema').hidden = isDailyMode();
   $('share-fallback').hidden = true;
   $('links-row').hidden = !finished;
+  updateOnlineState();
   if (finished) {
     $('link-kbbi').href = kbbiUrl(app.game.answer);
     $('link-report').href = reportIssueUrl({
@@ -245,6 +246,13 @@ function openStats() {
     });
   }
   if (!$('dlg-stats').open) $('dlg-stats').showModal();
+}
+
+// Tautan KBBI dan laporan butuh internet; saat offline, redupkan dan tampilkan keterangan.
+function updateOnlineState() {
+  const offline = !navigator.onLine;
+  $('links-row').classList.toggle('offline', offline);
+  $('links-offline').hidden = !(offline && !$('links-row').hidden);
 }
 
 function shareInfo() {
@@ -289,6 +297,13 @@ function wireEvents() {
   $('btn-new-day').addEventListener('click', () => startMode(app.mode));
   $('btn-back-daily').addEventListener('click', () => startMode(app.mode, { showFinished: false }));
   $('dlg-stats').addEventListener('close', () => clearInterval(countdownTimer));
+  for (const id of ['link-kbbi', 'link-report']) {
+    $(id).addEventListener('click', (e) => {
+      if (!navigator.onLine) e.preventDefault();
+    });
+  }
+  window.addEventListener('online', updateOnlineState);
+  window.addEventListener('offline', updateOnlineState);
 
   $('tema-select').addEventListener('change', (e) => {
     app.temaCategory = e.target.value;

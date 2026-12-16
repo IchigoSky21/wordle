@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { kbbiUrl, reportIssueUrl, REPO_URL } from '../js/links.js';
 
 test('kbbiUrl menuju entri KBBI resmi', () => {
-  assert.equal(kbbiUrl('rumah'), 'https://kbbi.kemdikbud.go.id/entri/rumah');
+  assert.equal(kbbiUrl('rumah'), 'https://kbbi.kemendikdasmen.go.id/entri/rumah');
 });
 
 test('reportIssueUrl membuka issue baru berisi detail kata', () => {
